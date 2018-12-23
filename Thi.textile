@@ -1,38 +1,64 @@
-MOD SECQRUITE:
+Phan quyen`:
+Phan quyen tren winsv2012(LocalUser + LocalPolicy +cmd:gpupdate/force  => chinh? trong tab security[proveties=>thumuc]
+Phan quyen tren centos(useradd xxx , useradd xxx1 -g xxx, mkdir /thumuc, chown xxx1:xxx /thumuc ,chmod 775 /thumuc,ls -ld /thumuc)
 
-yum install httpd.686
+Chia se?:
+Win 2012:LocalUser+LocalPolicy => chinh? trong tab sharing => advanced sharing
+Centos:yum -y install samba
+
+Mat khau?:
+Win sv 2012 local user+local policy+ cmd:gpupdate/force => adduser
+Win7 local policy+cmd:gpupdate/force =>adduser(user account trong control panel)
+Centos: grub-md5-crypt => gedit /boot/grub/grub.conf add password --md5 xxxxxxxxxxxxx
+
+Firewall win7:
+Inbound:Cho phep ping vao may win7(custom=>ICMPv4),chan remote(port), Chan mot may(IP) ping vao may win7(custom=>ICMPv4)
+Outbound:Chan IE(program)
+
+SSL+MAIL:
+First: 
+De? card mang bridge
+(Share phan mem Thunderbird+MDDEAMONv10 qua network sharing tren may' that., may' ao? truy cap vao d/c ip may that qua 
+run:\\192.168.1.xxx =>thu muc share de? lay' phan` mem`)
+(Gui? certsrv cho user2 tren win 7)
+Set ip tinh~
+
+Modsecurity + modsecurity time out:
+
+** chu' y': (Tat' fire wall windown 7, Mo? port80:www tren firwall centos de? truy cap. web tu may khac)
+yum install httpd
 service httpd start
 chkconfig --level 2345 httpd on
-yum install mysql.i686
+yum install mysql
 Y
 yum install mysql-server
 Y
-service mysql start
-chkconfig --level 2345 mysql on
+service mysqld start
+chkconfig --level 2345 mysqld on
 mysqladmin -u root password 123456
 mysql -u root -p
 create database dvwa;
 show databases;
 quit
-yum install php.i686
+yum install php
 Y
 yum install php-pear php-pear-DB
 Y
 yum install php-mysql
-cd /home/kiencao/Desktop
+wget http://www.computersecuritystudent.com/SECURITY_TOOLS/DVWA/DVWAv107/lesson1/DVWA-1.0.7.zip
+cd /root
+dir
 cp DVWA-1.0.7.zip /var/www/html/
 cd /var/www/html
 unzip DVWA-1.0.7.zip
 cd dvwa/config/
 cp config.inc.php config.inc.php.BKP
 chmod 000 config.inc.php.BKP
-vi config.inc.php =>Dbpassword =123456
-service httpd resart
-ifconfig
-yum install httpd-devel libxml2-devel pcre-devel apr-devel
-apr-util-devel curl-devel –y
+vi /config.inc.php =>Dbpassword =123456
+service httpd restart
+yum install httpd-devel libxml2-devel pcre-devel apr-devel apr-util-devel curl-devel –y
 yum install gcc
-wget http://download.fedoraproject.org/pub/epel/6/i386/epel-release6-8.noarch.rpm
+wget https://dl.fedoraproject.org/pub/epel/6/x86_64/epel-release-6-8.noarch.rpm
 rpm -ivh epel-release-6-8.noarch.rpm
 yum repolist
 yum install mod_security
@@ -44,22 +70,22 @@ service httpd restart
 Starting httpd: httpd: Could not reliably determine the server's fully qualified domain name, using 127.0.0.1 for ServerName
 
 You might get this error when restarting Apache. To resolve the issue add the following to your httpd.conf file :
- cd /etc/httpd/conf => vi httpd.conf
-ServerName 127.0.0 )
-vi /etc/host (Duoi' dong` 127.0.0.1..... them 1 dong` "127.")
+vi /etc/httpd/conf/httpd.conf
+ServerName 192.168.1.31 )
+ifconfig
+=> 192.168.1.31/dvwa/setup.php =>create database/reset
+=> 192.168.1.31/dvwa/login.php =(user:admin pass:password)
+
 
  check sql: 3' and 1=0 union select null,database() -- -
  check XSS: <script>alert("XSS")</script>
 tao tep tin touch /etc/httpd/conf.d/rule.conf va chen dong luat sau
 
-SecRule REQUEST_COOKIES|!REQUEST_COOKIES:/__utm/|!REQUEST_COOKIES:/
-_pk_ref/|REQUEST_COOKIES_NAMES|ARGS_NAMES|ARGS|XML:/*
-"(/\*!?|\*/|[';]--|--[\s\r\n\v\f]|(?:--[^-]*?-)|([^\-&])#.*?[\s\r\n\v\f]|;?\\x00)"
-"phase:2,deny,status:403,id:'1',msg:'SQL Inject',log
+SecRule REQUEST_COOKIES|!REQUEST_COOKIES:/__utm/|!REQUEST_COOKIES:/_pk_ref/|REQUEST_COOKIES_NAMES|ARGS_NAMES|ARGS|XML:/* "(/\*!?|\*/|[';]--|--[\s\r\n\v\f]|(?:--[^-]*?-)|([^\-&])#.*?[\s\r\n\v\f]|;?\\x00)" "phase:2,deny,status:403,id:'1',msg:'SQL Inject',log"
 
-SecRule ARGS "(?i)(<script[^>]*>[\s\S]*?<\/script[^>]*>|<script[^>]*>[\s\S]*?<\/script[[\s\S]]*[\
-s\S]|<script[^>]*>[\s\S]*?<\/script[\s]*[\s]|<script[^>]*>[\s\S]*?<\/script|<script[^
->]*>[\s\S]*?)" "phase:2,deny,status:403,id:'2',msg:'XSS Filter',log
+SecRule ARGS "(?i)(<script[^>]*>[\s\S]*?<\/script[^>]*>|<script[^>]*>[\s\S]*?<\/script[[\s\S]]*[\s\S]|<script[^>]*>[\s\S]*?<\/script[\s]*[\s]|<script[^>]*>[\s\S]*?<\/script|<script[^>]*>[\s\S]*?)" "phase:2,deny,status:403,id:'2',msg:'XSS Filter',log"
+
+
 
 service httpd restart
 
@@ -79,10 +105,24 @@ vi httpd.conf
 service httpd restart
 
 SURICATA:
+
 (Cai`)
 https://redmine.openinfosecfoundation.org/projects/suricata/wiki/CentOS_Installation
 (Config)
 https://blog.rapid7.com/2017/02/14/how-to-install-suricata-nids-on-ubuntu-linux/
+(Phat' hien va ngan chat. DDOS tu` slow Loris)
+
+alert("drop") tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"SlowLoris.py DoS attempt"; \
+    flow:established,to_server,no_stream; content:"X-a:"; dsize:<15; \
+    detection_filter:track by_dst, count 3, seconds 30; \
+    classtype:denial-of-service; sid:1; rev:1; )
+
+event_filter gen_id 1, sig_id 1, type limit, track by_src, count 1, seconds 5
+
+(Phat' hien va ngan chan SCAN)
+
+https://www.hackingarticles.in/detect-nmap-scan-using-snort/ 
+alert("drop")
 
 
 
